@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-purple: #8A2BE2;
+            --primary-blue: #4169E1;
+            --secondary-blue: #6A5ACD;
+            --light-purple: #E6E6FA;
+            --dark-purple: #4B0082;
+            --gradient-primary: linear-gradient(135deg, var(--primary-purple), var(--primary-blue));
+            --gradient-secondary: linear-gradient(135deg, var(--secondary-blue), var(--primary-purple));
+            --light-bg: #F8F8FF;
+            --card-bg: #FFFFFF;
+            --text-color: #333344;
+            --text-light: #666677;
+            --white: #ffffff;
+            --shadow: 0 6px 20px rgba(138, 43, 226, 0.15);
+            --shadow-hover: 0 10px 30px rgba(138, 43, 226, 0.25);
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--gradient-primary);
+            color: var(--white);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%239C27B0' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.3;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-icon {
+            background: var(--white);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-icon i {
+            font-size: 2.2rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.05rem;
+            opacity: 0.95;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient-primary);
+        }
+
+        .input-section {
+            margin-bottom: 35px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        label {
+            font-weight: 700;
+            color: var(--dark-purple);
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label i {
+            color: var(--primary-purple);
+        }
+
+        .url-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px 22px;
+            border: 2px solid #E1D8F0;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            background-color: #F9F7FF;
+            color: var(--text-color);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-purple);
+            outline: none;
+            background-color: var(--white);
+            box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.15);
+        }
+
+        input[type="text"]::placeholder {
+            color: #A9A2C6;
+        }
+
+        .btn {
+            padding: 20px 28px;
+            background: var(--gradient-primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(138, 43, 226, 0.3);
+        }
+
+        .btn:hover, .btn:active {
+            background: var(--gradient-secondary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn:disabled {
+            background: #C5C5D6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Thumbnail Display Section */
+        .result-section {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--dark-purple);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light-purple);
+        }
+
+        .section-title i {
+            color: var(--primary-purple);
+        }
+
+        .thumbnail-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .thumbnail-preview {
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            border: 3px solid var(--white);
+            transition: transform 0.3s;
+        }
+
+        .thumbnail-preview:hover {
+            transform: scale(1.01);
+        }
+
+        .thumbnail-preview img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .thumbnail-preview:hover img {
+            transform: scale(1.03);
+        }
+
+        .thumbnail-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 18px;
+            width: 100%;
+        }
+
+        .thumbnail-option {
+            background: linear-gradient(145deg, #FFFFFF, #F5F2FF);
+            border-radius: var(--border-radius-sm);
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #E8E2F7;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .thumbnail-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .thumbnail-option:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-purple);
+        }
+
+        .quality-label {
+            font-weight: 700;
+            color: var(--dark-purple);
+            margin-bottom: 8px;
+            display: block;
+            font-size: 1.05rem;
+        }
+
+        .dimensions {
+            font-size: 0.9rem;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 600;
+            background: var(--light-purple);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .download-btn {
+            padding: 12px 18px;
+            background: var(--gradient-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            background: var(--gradient-secondary);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        /* Badge for new 1920x1080 option */
+        .badge {
+            background: #FF4081;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-weight: bold;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: linear-gradient(145deg, #F0F4FF, #F5F0FF);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid var(--primary-blue);
+            box-shadow: var(--shadow);
+        }
+
+        .instructions h3 {
+            color: var(--primary-blue);
+            margin-bottom: 18px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ol {
+            padding-left: 22px;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            color: var(--text-light);
+            padding-left: 8px;
+        }
+
+        .instructions li::marker {
+            color: var(--primary-purple);
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-top: auto;
+            background: var(--light-purple);
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+        }
+
+        footer a {
+            color: var(--primary-purple);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--primary-blue);
+            text-decoration: underline;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            margin: 25px auto;
+            border: 5px solid #F0F0FF;
+            border-top: 5px solid var(--primary-purple);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: linear-gradient(145deg, #FFE6F0, #FFE6E6);
+            color: #D32F2F;
+            padding: 18px;
+            border-radius: var(--border-radius-sm);
+            margin-top: 25px;
+            display: none;
+            border-left: 5px solid #FF4081;
+        }
+
+        .error-message.active {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .error-message i {
+            font-size: 1.5rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 25px 15px;
+                border-bottom-left-radius: 25px;
+                border-bottom-right-radius: 25px;
+            }
+            
+            .logo-text h1 {
+                font-size: 1.6rem;
+            }
+            
+            .logo-icon {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .logo-icon i {
+                font-size: 1.8rem;
+            }
+            
+            .main-content {
+                padding: 25px 20px;
+            }
+            
+            .thumbnail-options {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+            
+            .btn {
+                padding: 18px 22px;
+            }
+            
+            input[type="text"] {
+                padding: 18px 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .thumbnail-options {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .logo {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .section-title {
+                font-size: 1.2rem;
+            }
+            
+            .instructions {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .logo-text h1 {
+                font-size: 1.4rem;
+            }
+            
+            .subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .thumbnail-preview {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>YouTube Thumbnail Downloader</h1>
+                    <p class="subtitle">Download high-quality thumbnails from any YouTube video in multiple resolutions</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="youtube-url"><i class="fas fa-link"></i> YouTube Video URL</label>
+                    <div class="url-input">
+                        <input type="text" id="youtube-url" placeholder="Paste YouTube URL here (e.g., https://www.youtube.com/watch?v=VIDEO_ID)">
+                        <button id="get-thumbnails-btn" class="btn">
+                            <i class="fas fa-search"></i> Get Thumbnails
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loader" id="loader"></div>
+
+            <div class="error-message" id="error-message">
+                <i class="fas fa-exclamation-circle"></i> 
+                <span id="error-text">Invalid YouTube URL. Please check and try again.</span>
+            </div>
+
+            <div class="result-section" id="result-section">
+                <h2 class="section-title"><i class="fas fa-images"></i> Available Thumbnails</h2>
+                <div class="thumbnail-container">
+                    <div class="thumbnail-preview">
+                        <img id="preview-image" src="" alt="Thumbnail preview">
+                    </div>
+                    
+                    <div class="thumbnail-options" id="thumbnail-options">
+                        <!-- Thumbnail options will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use</h3>
+            <ol>
+                <li>Copy the URL of the YouTube video you want the thumbnail from</li>
+                <li>Paste the URL in the input field above</li>
+                <li>Click "Get Thumbnails" to see all available thumbnail sizes</li>
+                <li>Select and download the thumbnail quality you prefer (including new 1920×1080 option)</li>
+                <li>Use the thumbnails for your projects, presentations, or social media</li>
+            </ol>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>This tool is for personal use only. Please respect copyright and YouTube's terms of service.</p>
+            <p>Created with <i class="fas fa-heart" style="color: #FF4081;"></i> for content creators | <a href="#" id="theme-toggle">Abdul Manan</a></p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const youtubeUrlInput = document.getElementById('youtube-url');
+            const getThumbnailsBtn = document.getElementById('get-thumbnails-btn');
+            const resultSection = document.getElementById('result-section');
+            const thumbnailOptions = document.getElementById('thumbnail-options');
+            const previewImage = document.getElementById('preview-image');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            
+            
+            // YouTube thumbnail quality options with dimensions
+            // Added 1920x1080 option (maxresdefault usually provides this)
+            const thumbnailQualities = [
+                { label: "Ultra HD", code: "maxresdefault", dimensions: "1920×1080", badge: true },
+                { label: "Full HD", code: "sddefault", dimensions: "1280×720" },
+                { label: "High Quality", code: "hqdefault", dimensions: "480×360" },
+                { label: "Medium Quality", code: "mqdefault", dimensions: "320×180" },
+                { label: "Standard Quality", code: "sddefault", dimensions: "640×480" }
+            ];
+            
+            // Extract video ID from YouTube URL
+            function extractVideoId(url) {
+                // Regular expression to match various YouTube URL formats
+                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|\?v=)([^#&?]*).*/;
+                const match = url.match(regExp);
+                
+                if (match && match[2].length === 11) {
+                    return match[2];
+                } else {
+                    // Try to extract from shortened youtu.be URLs
+                    const shortMatch = url.match(/youtu.be\/([^#&?]{11})/);
+                    if (shortMatch && shortMatch[1]) {
+                        return shortMatch[1];
+                    }
+                    return null;
+                }
+            }
+            
+            // Generate thumbnail URLs from video ID
+            function generateThumbnailUrls(videoId) {
+                return thumbnailQualities.map(quality => {
+                    return {
+                        label: quality.label,
+                        url: `https://img.youtube.com/vi/${videoId}/${quality.code}.jpg`,
+                        code: quality.code,
+                        dimensions: quality.dimensions,
+                        badge: quality.badge || false
+                    };
+                });
+            }
+            
+            // Show loading state
+            function showLoading() {
+                loader.style.display = 'block';
+                getThumbnailsBtn.disabled = true;
+                getThumbnailsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                resultSection.classList.remove('active');
+                errorMessage.classList.remove('active');
+            }
+            
+            // Hide loading state
+            function hideLoading() {
+                loader.style.display = 'none';
+                getThumbnailsBtn.disabled = false;
+                getThumbnailsBtn.innerHTML = '<i class="fas fa-search"></i> Get Thumbnails';
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.classList.add('active');
+                resultSection.classList.remove('active');
+                
+                // Scroll to error for mobile users
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            // Display thumbnail options
+            function displayThumbnails(thumbnails) {
+                // Clear previous options
+                thumbnailOptions.innerHTML = '';
+                
+                // Create and append thumbnail option elements
+                thumbnails.forEach((thumbnail, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'thumbnail-option';
+                    
+                    let badgeHtml = '';
+                    if (thumbnail.badge) {
+                        badgeHtml = '<span class="badge">NEW</span>';
+                    }
+                    
+                    optionElement.innerHTML = `
+                        ${badgeHtml}
+                        <span class="quality-label">${thumbnail.label}</span>
+                        <span class="dimensions">${thumbnail.dimensions}</span>
+                        <button class="download-btn" data-url="${thumbnail.url}" data-quality="${thumbnail.label}">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    `;
+                    
+                    thumbnailOptions.appendChild(optionElement);
+                    
+                    // Set the first thumbnail as preview
+                    if (index === 0) {
+                        previewImage.src = thumbnail.url;
+                        previewImage.alt = `YouTube thumbnail - ${thumbnail.label} (${thumbnail.dimensions})`;
+                    }
+                });
+                
+                // Add event listeners to download buttons
+                document.querySelectorAll('.download-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        const quality = this.getAttribute('data-quality');
+                        downloadThumbnail(url, quality);
+                    });
+                });
+                
+                // Add event listeners to thumbnail options for preview
+                document.querySelectorAll('.thumbnail-option').forEach((option, index) => {
+                    option.addEventListener('click', function(e) {
+                        if (!e.target.classList.contains('download-btn') && !e.target.classList.contains('badge')) {
+                            previewImage.src = thumbnails[index].url;
+                            previewImage.alt = `YouTube thumbnail - ${thumbnails[index].label} (${thumbnails[index].dimensions})`;
+                            
+                            // Highlight selected option
+                            document.querySelectorAll('.thumbnail-option').forEach(opt => {
+                                opt.style.borderColor = '#E8E2F7';
+                            });
+                            this.style.borderColor = 'var(--primary-purple)';
+                        }
+                    });
+                });
+                
+                // Show result section
+                resultSection.classList.add('active');
+                
+                // Scroll to results for better mobile experience
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            // Download thumbnail function
+            function downloadThumbnail(url, quality) {
+                // Create a temporary link element
+                const link = document.createElement('a');
+                link.href = url;
+                
+                // Get current date for filename
+                const date = new Date();
+                const dateStr = `${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}`;
+                link.download = `youtube-thumbnail-${quality.toLowerCase().replace(/\s+/g, '-')}-${dateStr}.jpg`;
+                link.target = '_blank';
+                
+                // Append to body, click, and remove
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Show a quick confirmation
+                const originalText = getThumbnailsBtn.innerHTML;
+                const originalBg = getThumbnailsBtn.style.background;
+                getThumbnailsBtn.innerHTML = '<i class="fas fa-check"></i> Download Started!';
+                getThumbnailsBtn.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+                
+                setTimeout(() => {
+                    getThumbnailsBtn.innerHTML = originalText;
+                    getThumbnailsBtn.style.background = originalBg;
+                }, 2000);
+            }
+            
+            // Validate YouTube URL
+            function isValidYouTubeUrl(url) {
+                const patterns = [
+                    /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.?be)\/.+$/,
+                    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|\?v=)([^#\&\?]*).*/,
+                    /youtu.be\/([^#\&\?]{11})/
+                ];
+                
+                return patterns.some(pattern => pattern.test(url));
+            }
+            
+            // Main function to get thumbnails
+            function getThumbnails() {
+                const youtubeUrl = youtubeUrlInput.value.trim();
+                
+                // Check if input is empty
+                if (!youtubeUrl) {
+                    showError('Please enter a YouTube URL');
+                    return;
+                }
+                
+                // Validate URL format
+                if (!isValidYouTubeUrl(youtubeUrl)) {
+                    showError('Invalid YouTube URL format. Please check and try again.');
+                    return;
+                }
+                
+                // Extract video ID
+                const videoId = extractVideoId(youtubeUrl);
+                
+                // Check if video ID is valid
+                if (!videoId) {
+                    showError('Could not extract video ID from the URL. Please check and try again.');
+                    return;
+                }
+                
+                // Show loading state
+                showLoading();
+                
+                // Simulate API call delay (for better UX)
+                setTimeout(() => {
+                    // Generate thumbnail URLs
+                    const thumbnails = generateThumbnailUrls(videoId);
+                    
+                    // Test if thumbnails exist by checking the first one
+                    const testImage = new Image();
+                    testImage.onload = function() {
+                        // Thumbnail exists, display all options
+                        hideLoading();
+                        displayThumbnails(thumbnails);
+                    };
+                    
+                    testImage.onerror = function() {
+                        // Max resolution might not exist, try standard default
+                        hideLoading();
+                        
+                        // Generate URLs again with standard options
+                        const standardThumbnails = generateThumbnailUrls(videoId);
+                        
+                        // Remove maxresdefault if it doesn't exist
+                        const filteredThumbnails = standardThumbnails.filter(t => t.code !== 'maxresdefault');
+                        
+                        // Add a fallback for maxresdefault
+                        if (filteredThumbnails.length < standardThumbnails.length) {
+                            filteredThumbnails.unshift({
+                                label: "High Resolution",
+                                url: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+                                code: "sddefault",
+                                dimensions: "1280×720",
+                                badge: false
+                            });
+                        }
+                        
+                        displayThumbnails(filteredThumbnails);
+                    };
+                    
+                    testImage.src = thumbnails[0].url;
+                }, 800);
+            }
+            
+            // Theme toggle functionality
+            themeToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Toggle between purple/blue and original theme
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                
+                if (currentTheme === 'original') {
+                    document.documentElement.setAttribute('data-theme', 'purple-blue');
+                    themeToggle.textContent = 'Original Theme';
+                    
+                    // Update theme colors
+                    document.documentElement.style.setProperty('--primary-purple', '#8A2BE2');
+                    document.documentElement.style.setProperty('--primary-blue', '#4169E1');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'original');
+                    themeToggle.textContent = 'Purple & Blue Theme';
+                    
+                    // Revert to default purple/blue
+                    document.documentElement.style.setProperty('--primary-purple', '#8A2BE2');
+                    document.documentElement.style.setProperty('--primary-blue', '#4169E1');
+                }
+            });
+            
+            // Event listeners
+            getThumbnailsBtn.addEventListener('click', getThumbnails);
+            
+            // Allow pressing Enter to get thumbnails
+            youtubeUrlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    getThumbnails();
+                }
+            });
+            
+            // Example URL for demo purposes (can be removed)
+            youtubeUrlInput.value = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+            
+            // Clear example when user focuses on input
+            youtubeUrlInput.addEventListener('focus', function() {
+                if (this.value === "https://www.youtube.com/watch?v=dQw4w9WgXcQ") {
+                    this.value = "";
+                }
+            });
+            
+            // Add some initial instructions in console for developers
+            console.log("YouTube Thumbnail Downloader ready with Purple & Blue theme!");
+            console.log("Features: 1920x1080 option, mobile-friendly, gradient UI");
+        });
+    </script>
+</body>
+</html>
